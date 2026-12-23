@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supabase 연결 확인</title>
+  <script src="supabase_config.js" defer></script>
+
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      const config = window.GIFT_CONFIG;
+      const status = document.querySelector('#status');
+
+      document.querySelector('#check').addEventListener('click', async () => {
+        if (
+          !config ||
+          !config.url ||
+          !config.key ||
+          config.url.includes('여기에') ||
+          config.key.includes('여기에')
+        ) {
+          status.textContent = 'supabase_config.js에 Project URL과 Publishable key를 입력해 주세요.';
+          return;
+        }
+
+        status.textContent = '연결 확인 중...';
+
+        try {
+          const url = new URL('/rest/v1/gift_site', config.url);
+          url.searchParams.set('select', 'id');
+          url.searchParams.set('id', 'eq.main');
+
+          const response = await fetch(url, {
+            headers: { apikey: config.key }
+          });
+
+          if (!response.ok) {
+            const details = await response.text();
+            throw new Error(`HTTP ${response.status}: ${details}`);
+          }
+
+          const rows = await response.json();
+
+          status.textContent = rows.some(row => row.id === 'main')
+            ? '연결 성공: 선물 사이트의 저장공간을 확인했어요.'
+            : '연결은 됐지만 main 행을 찾지 못했어요. 테이블과 보기 권한을 확인해 주세요.';
+        } catch (error) {
+          console.error(error);
+          status.textContent = `연결 확인 실패: ${error.message}`;
+        }
+      });
+    });
+  </script>
+
+  <style>
+    body {
+      max-width: 600px;
+      margin: 60px auto;
+      padding: 0 24px;
+      font-family: system-ui, sans-serif;
+      line-height: 1.7;
+      color: #30473a;
+      background: #fff8e9;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #36533e;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #status {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>저장공간 연결 확인</h1>
+  <p>저장공간을 읽을 수 있는지만 확인하며, 데이터는 수정하지 않아요.</p>
+  <button id="check" type="button">연결 확인</button>
+  <p id="status" role="status" aria-live="polite"></p>
+</body>
+</html>

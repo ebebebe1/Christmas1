@@ -1,0 +1,2887 @@
+/* ==========================================
+   1. 기본 설정
+========================================== */
+
+:root {
+  color-scheme: dark;
+
+  --cream: #fff1d3;
+  --paper: #fffaf0;
+  --paper-dark: #f0e5d0;
+
+  --red: #a93135;
+  --red-dark: #81262b;
+
+  --green: #183b30;
+  --green-light: #315b43;
+
+  --gold: #d6ad65;
+  --brown: #71523c;
+
+  --text-dark: #3c342a;
+  --text-muted: #8b7d6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--cream);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  background: radial-gradient(circle at 50% 15%, #285344 0%, #15372e 45%, #0c211c 100%);
+  overflow-x: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+
+/* ==========================================
+   2. 공통 화면
+========================================== */
+
+.screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 18px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(34px, 6vw, 58px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  margin: 18px 0;
+  color: rgba(255, 241, 211, .72);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+
+/* ==========================================
+   3. 초기화면 봉투
+========================================== */
+
+#intro h1 {
+  margin: 0;
+}
+
+#intro > .subtitle:last-child {
+  margin-top: 4px;
+}
+
+.envelope {
+  --lift: 0px;
+  --flap: 1;
+  --reveal: 0;
+
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+
+  width: min(290px, 80vw);
+  height: 190px;
+  margin: 38px auto 16px;
+
+  border: 0;
+  border-radius: 5px;
+  background: #d8c4a1;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, .35);
+
+  perspective: 1000px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.envelope.dragging {
+  cursor: grabbing;
+}
+
+/* 봉투 앞면 */
+.envelope::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: #eddbba;
+  clip-path: polygon(0 22%, 50% 67%, 100% 22%, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+/* 봉투 안에서 올라오는 카드 */
+.envelope-card {
+  position: absolute;
+  z-index: 2;
+  left: 10%;
+  bottom: 12px;
+
+  width: 80%;
+  height: 155px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #dfc99d;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--red);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+
+  transform: translateY(calc(-1 * min(var(--lift), 75px)));
+  opacity: var(--reveal);
+  pointer-events: none;
+}
+
+.card-star {
+  display: none;
+}
+
+.card-tree {
+  display: block;
+  width: 78px;
+  height: 105px;
+  line-height: 1;
+}
+
+.card-tree svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-text {
+  margin-top: 2px;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* 봉투 덮개와 봉인 */
+.envelope-flap {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: #f5e4c5;
+  clip-path: polygon(0 0, 50% 58%, 100% 0);
+  transform-origin: top center;
+  transform: scaleY(var(--flap));
+  pointer-events: none;
+}
+
+.seal {
+  position: absolute;
+  z-index: 5;
+  top: 49%;
+  left: 50%;
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--red-dark);
+  color: #fff0d7;
+  font-size: 19px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .2);
+  transform: translate(-50%, -50%);
+  opacity: calc(1 - var(--reveal));
+  pointer-events: none;
+}
+
+.envelope.settling .envelope-card {
+  transition: transform .45s ease, opacity .3s ease;
+}
+
+.envelope.settling .envelope-flap {
+  transition: transform .45s ease;
+}
+
+.envelope.settling .seal {
+  transition: opacity .25s ease;
+}
+
+/* 카드에서 트리 화면으로 이어지는 확대 요소 */
+.expanding-card {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid #dfc99d;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, .2);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.flying-tree {
+  position: fixed;
+  z-index: 1001;
+  margin: 0;
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   4. 트리 화면
+========================================== */
+
+body.tree-open {
+  color-scheme: light;
+  background: #fff8e9;
+  color: #473e32;
+}
+
+body.tree-open::before {
+  opacity: .15;
+  background-image:
+    radial-gradient(#c8ae7b 1px, transparent 1.5px),
+    radial-gradient(#d4be91 1px, transparent 1.5px);
+}
+
+.tree-screen {
+  position: relative;
+  justify-content: flex-start;
+  padding-top: 90px;
+  padding-bottom: 60px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(65, 100, 69, .25), transparent 65%);
+  animation: tree-appear .7s ease both;
+}
+
+.tree-screen .eyebrow {
+  color: #9a7540;
+}
+
+.tree-screen h1 {
+  color: #36533e;
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.tree-screen .subtitle {
+  color: #766b58;
+}
+
+.tree-wrap {
+  position: relative;
+  width: min(440px, 92vw);
+  aspect-ratio: 400 / 510;
+  margin: 35px auto 10px;
+}
+
+.tree-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 15px 20px rgba(0, 0, 0, .15));
+}
+
+.card-tree .tree-art {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes tree-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ==========================================
+   5. 트리 장식
+========================================== */
+
+/* 원형 테두리와 배경을 없애고 이모지 자체만 보이게 */
+#tree .ornament {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: white;
+
+  font-size: 27px;
+  line-height: 1;
+
+  box-shadow: none;
+  backdrop-filter: none;
+
+  transform: translate(-50%, -50%);
+  transition: transform .22s ease, filter .22s ease;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25));
+
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+#tree .ornament:hover,
+#tree .ornament.near,
+#tree .ornament:focus-visible {
+  z-index: 10;
+  transform: translate(-50%, -50%) scale(1.22);
+  filter:
+    drop-shadow(0 0 5px rgba(255, 245, 176, .95))
+    drop-shadow(0 0 12px rgba(217, 167, 46, .8));
+}
+
+#tree .ornament:active {
+  transform: translate(-50%, -50%) scale(.95);
+}
+
+#tree .ornament.dragging-ornament {
+  z-index: 20;
+  cursor: grabbing;
+  transition: none;
+}
+
+/* 가까이 갔을 때 나타나는 작은 반짝임 */
+#tree .ornament::after {
+  content: "✦";
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  color: #fff4bc;
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#tree .ornament.near::after,
+#tree .ornament:focus-visible::after {
+  animation: ornamentTwinkle .75s ease-in-out infinite alternate;
+}
+
+@keyframes ornamentTwinkle {
+  from {
+    transform: scale(.7) rotate(-15deg);
+    opacity: .35;
+  }
+
+  to {
+    transform: scale(1.25) rotate(15deg);
+    opacity: 1;
+  }
+}
+
+/* 기존 기본 장식의 위치 */
+#tree .o-star {
+  left: 50%;
+  top: 5.3%;
+  font-size: 38px;
+}
+
+#tree .o-sock {
+  left: 34%;
+  top: 30%;
+}
+
+#tree .o-gift {
+  left: 59%;
+  top: 35%;
+}
+
+#tree .o-heart {
+  left: 22%;
+  top: 52%;
+}
+
+#tree .o-ball {
+  left: 68%;
+  top: 57%;
+}
+
+#tree .o-music {
+  left: 43%;
+  top: 68%;
+}
+
+
+/* ==========================================
+   6. 트리 상단 버튼
+========================================== */
+
+.lock-button,
+.add-ornament {
+  position: absolute;
+  top: 22px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255, 241, 211, .3);
+  border-radius: 30px;
+  background: rgba(255, 241, 211, .1);
+  color: var(--cream);
+  font-size: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.lock-button {
+  right: 22px;
+}
+
+.add-ornament {
+  left: 22px;
+}
+
+.lock-button:hover,
+.add-ornament:hover {
+  background: rgba(255, 241, 211, .2);
+}
+
+.tree-status {
+  margin: 12px 0;
+  color: rgba(255, 241, 211, .65);
+  font-size: 12px;
+}
+
+.legend {
+  width: min(450px, 100%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 18px;
+  margin: 25px auto;
+  color: rgba(255, 241, 211, .75);
+  font-size: 12px;
+}
+
+footer {
+  margin-top: 40px;
+  color: rgba(255, 241, 211, .45);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+/* ==========================================
+   7. 공통 다이얼로그
+========================================== */
+
+dialog {
+  width: min(520px, calc(100% - 28px));
+  max-height: 88vh;
+  padding: 25px;
+  overflow-y: auto;
+  border: 1px solid rgba(214, 173, 101, .3);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--text-dark);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, .4);
+}
+
+dialog::backdrop {
+  background: rgba(5, 20, 16, .78);
+  backdrop-filter: blur(7px);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--paper-dark);
+  color: var(--text-dark);
+  font-size: 23px;
+}
+
+.dialog-desc {
+  margin: 8px 0 22px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.action {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 25px;
+  background: var(--green);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .2s ease;
+}
+
+.action:hover {
+  background: var(--green-light);
+}
+
+.delete-action {
+  padding: 10px 17px;
+  border: 1px solid #d7aaa3;
+  border-radius: 25px;
+  background: transparent;
+  color: var(--red);
+  font-size: 12px;
+}
+
+
+/* ==========================================
+   8. 사진첩 기본 영역
+========================================== */
+
+#modal:has(#photoPanel:not([hidden])) {
+  width: min(1050px, calc(100% - 32px));
+  max-width: 1050px;
+  padding: 30px;
+  background: linear-gradient(145deg, #fffdf7, #f4ead8);
+  border: 1px solid #e5d5b8;
+  border-radius: 20px;
+}
+
+#photoPanel {
+  width: 100%;
+}
+
+.gallery {
+  width: 100%;
+  min-height: 200px;
+}
+
+.album-shell {
+  width: 100%;
+}
+
+
+/* ==========================================
+   9. 사진첩 도구 메뉴
+========================================== */
+
+.album-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.album-toolbar-left,
+.album-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.album-tool {
+  padding: 9px 14px;
+  border: 1px solid #e2d4bf;
+  border-radius: 30px;
+  background: transparent;
+  color: #756553;
+  font-size: 12px;
+  transition: all .2s ease;
+}
+
+.album-tool:hover {
+  background: #eee3d1;
+}
+
+.album-tool.active {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+
+.album-upload-button {
+  padding: 10px 17px;
+  border: none;
+  border-radius: 30px;
+  background: var(--red);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.album-upload-button:hover {
+  background: var(--red-dark);
+}
+
+
+/* ==========================================
+   10. 앨범 메인 프레임
+========================================== */
+
+.album-frame {
+  width: 100%;
+  padding: 25px;
+  border: 1px solid #e6d7c0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fffdf8, #f5ecdc);
+  box-shadow: 0 12px 30px rgba(86, 64, 37, .08), inset 0 0 0 5px rgba(255, 255, 255, .55);
+}
+
+.album-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.album-date {
+  margin: 0 0 7px;
+  color: var(--red);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.album-event {
+  margin: 0;
+  color: #a29480;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.album-counter {
+  color: #9c8c76;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+
+/* ==========================================
+   11. 큰 사진
+========================================== */
+
+.album-photo-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #eee5d8;
+  border: 1px solid #e0d4c2;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.photo-detail-image {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: #e6dfd4;
+  border-radius: 3px;
+}
+
+.album-photo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, .35);
+}
+
+
+/* ==========================================
+   12. 사진 아래 캡션
+========================================== */
+
+.album-caption {
+  padding: 25px 10px 10px;
+  text-align: center;
+}
+
+.album-title {
+  margin: 0 0 12px;
+  color: #44392e;
+  font-family: Georgia, serif;
+  font-size: clamp(21px, 3vw, 29px);
+  font-weight: 500;
+}
+
+.album-description {
+  max-width: 650px;
+  margin: 0 auto;
+  color: #897b69;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   13. 사진 이동 버튼
+========================================== */
+
+.album-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #e8ddcb;
+}
+
+.album-nav-button {
+  min-width: 105px;
+  padding: 11px 17px;
+  border: 1px solid #d8cbb8;
+  border-radius: 30px;
+  background: transparent;
+  color: #655644;
+  font-size: 12px;
+  transition: all .2s ease;
+}
+
+.album-nav-button:hover:not(:disabled) {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+
+.album-nav-button:disabled {
+  opacity: .3;
+}
+
+.album-navigation-center {
+  color: #9d8c75;
+  font-family: Georgia, serif;
+  font-size: 12px;
+}
+
+
+/* ==========================================
+   14. 사진 편집 영역
+========================================== */
+
+.album-editor {
+  margin-top: 22px;
+  padding: 22px;
+  border: 1px solid #e7dac7;
+  border-radius: 10px;
+  background: #f7f0e4;
+}
+
+.album-editor h3 {
+  margin: 0 0 18px;
+  color: #514434;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.album-editor label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #766653;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.album-editor input,
+.album-editor textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dfd2bf;
+  border-radius: 7px;
+  background: #fffdf8;
+  color: var(--text-dark);
+  outline: none;
+  font-size: 13px;
+}
+
+.album-editor input:focus,
+.album-editor textarea:focus {
+  border-color: var(--green-light);
+  box-shadow: 0 0 0 3px rgba(49, 91, 67, .1);
+}
+
+.album-editor textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.album-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.album-edit-button,
+.album-delete-button,
+.album-cancel-button {
+  padding: 9px 15px;
+  border-radius: 25px;
+  font-size: 12px;
+}
+
+.album-edit-button {
+  border: none;
+  background: var(--green);
+  color: white;
+}
+
+.album-delete-button {
+  border: 1px solid #d7aaa3;
+  background: transparent;
+  color: var(--red);
+}
+
+.album-cancel-button {
+  border: 1px solid #d8cbb8;
+  background: transparent;
+  color: #655644;
+}
+
+
+/* ==========================================
+   15. 사진 목록 보기
+========================================== */
+
+.photo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.photo-list-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border: 1px solid #e7dccb;
+  border-radius: 10px;
+  background: #fffdf8;
+  text-align: left;
+  transition: background .2s ease;
+}
+
+.photo-list-item:hover {
+  background: #f4eddf;
+}
+
+.photo-list-item img {
+  width: 95px;
+  height: 75px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.photo-list-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.photo-list-info h3 {
+  margin: 0 0 6px;
+  color: #493c30;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.photo-list-info p {
+  margin: 0;
+  color: #968673;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* ==========================================
+   16. 사진 그리드 보기
+========================================== */
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.photo-grid-item {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #e7dccb;
+  border-radius: 9px;
+  background: #fffdf8;
+  text-align: left;
+}
+
+.photo-grid-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.photo-grid-item h3 {
+  margin: 10px 3px 5px;
+  color: #493c30;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.photo-grid-item p {
+  margin: 0 3px 5px;
+  color: #968673;
+  font-size: 10px;
+}
+
+
+/* ==========================================
+   17. 사진 업로드 영역
+========================================== */
+
+.photo-upload-area {
+  margin-top: 22px;
+  padding: 25px;
+  border: 1px dashed #d8c6a9;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .45);
+  text-align: center;
+}
+
+.photo-upload-area p {
+  margin: 0 0 12px;
+  color: #8b7d6b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.photo-upload-area button {
+  padding: 10px 20px;
+  border: 1px solid #c9b99f;
+  border-radius: 30px;
+  background: #fffaf0;
+  color: #655644;
+  font-size: 12px;
+}
+
+.photo-upload-area button:hover {
+  background: #eee3d1;
+}
+
+
+/* ==========================================
+   18. 사진이 없을 때
+========================================== */
+
+.photo-empty {
+  width: 100%;
+  padding: 70px 20px;
+  border: 1px dashed #d8c6a9;
+  border-radius: 12px;
+  color: #998a76;
+  text-align: center;
+}
+
+.photo-empty .empty-icon {
+  display: block;
+  margin-bottom: 15px;
+  font-size: 40px;
+}
+
+.photo-empty h3 {
+  margin: 0 0 10px;
+  color: #665541;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.photo-empty p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* ==========================================
+   19. 파일 입력
+========================================== */
+
+#photoInput {
+  display: none;
+}
+
+
+/* ==========================================
+   20. 일반 텍스트 콘텐츠
+========================================== */
+
+#textPanel textarea,
+#ornamentContent,
+#content {
+  width: 100%;
+  min-height: 180px;
+  padding: 15px;
+  border: 1px solid #dfd2bf;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: var(--text-dark);
+  font-size: 14px;
+  line-height: 1.8;
+  resize: vertical;
+  outline: none;
+}
+
+#textPanel textarea:focus,
+#ornamentContent:focus,
+#content:focus {
+  border-color: var(--green-light);
+}
+
+
+/* ==========================================
+   21. 장식 추가 입력
+========================================== */
+
+.field-label {
+  display: block;
+  margin: 16px 0 7px;
+  color: #766653;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#addForm input,
+#addForm select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dfd2bf;
+  border-radius: 7px;
+  background: #fffdf8;
+  color: var(--text-dark);
+  outline: none;
+}
+
+#addForm input:focus,
+#addForm select:focus {
+  border-color: var(--green-light);
+}
+
+.custom-content {
+  color: #655644;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   22. PIN 인증
+========================================== */
+
+.pin-input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #dfd2bf;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: var(--text-dark);
+  text-align: center;
+  font-size: 24px;
+  letter-spacing: 12px;
+  outline: none;
+}
+
+.pin-input:focus {
+  border-color: var(--green-light);
+}
+
+.pin-current-state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 25px;
+  padding: 15px;
+  border-radius: 9px;
+  background: #f1e8d9;
+}
+
+.state-label {
+  color: #968673;
+  font-size: 11px;
+}
+
+.pin-current-state strong {
+  color: #655644;
+  font-size: 13px;
+}
+
+.status {
+  min-height: 18px;
+  margin: 12px 0 0;
+  color: var(--red);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ==========================================
+   23. 반응형 : 태블릿
+========================================== */
+
+@media (max-width: 800px) {
+  #modal:has(#photoPanel:not([hidden])) {
+    padding: 22px;
+  }
+
+  .album-frame {
+    padding: 18px;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-detail-image {
+    max-height: 450px;
+  }
+}
+
+
+/* ==========================================
+   24. 반응형 : 모바일
+========================================== */
+
+@media (max-width: 600px) {
+  .screen {
+    padding: 35px 16px;
+  }
+
+  .tree-screen {
+    padding-top: 85px;
+  }
+
+  .tree-wrap {
+    width: min(390px, 100%);
+  }
+
+  .ornament {
+    width: 41px;
+    height: 41px;
+    font-size: 21px;
+  }
+
+  .lock-button,
+  .add-ornament {
+    top: 18px;
+    padding: 9px 11px;
+    font-size: 10px;
+  }
+
+  .lock-button {
+    right: 12px;
+  }
+
+  .add-ornament {
+    left: 12px;
+  }
+
+  .legend {
+    gap: 10px;
+    font-size: 10px;
+  }
+
+  dialog {
+    padding: 20px;
+  }
+
+  #modal:has(#photoPanel:not([hidden])) {
+    width: calc(100% - 16px);
+    max-height: 92vh;
+    padding: 16px;
+  }
+
+  .album-toolbar {
+    align-items: flex-start;
+  }
+
+  .album-toolbar-left,
+  .album-toolbar-right {
+    flex-wrap: wrap;
+  }
+
+  .album-tool {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+
+  .album-frame {
+    padding: 13px;
+  }
+
+  .album-heading {
+    align-items: flex-start;
+  }
+
+  .album-photo-wrap {
+    padding: 7px;
+  }
+
+  .photo-detail-image {
+    max-height: 420px;
+    aspect-ratio: 4 / 5;
+  }
+
+  .album-caption {
+    padding: 20px 5px 8px;
+  }
+
+  .album-title {
+    font-size: 22px;
+  }
+
+  .album-description {
+    font-size: 13px;
+  }
+
+  .album-nav-button {
+    min-width: 85px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .album-navigation-center {
+    font-size: 11px;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .photo-grid-item {
+    padding: 6px;
+  }
+
+  .photo-list-item {
+    gap: 10px;
+    padding: 9px;
+  }
+
+  .photo-list-item img {
+    width: 75px;
+    height: 65px;
+  }
+
+  .album-editor {
+    padding: 15px;
+  }
+}
+
+
+/* ==========================================
+   25. 작은 모바일
+========================================== */
+
+@media (max-width: 380px) {
+  .album-toolbar {
+    flex-direction: column;
+  }
+
+  .album-toolbar-left,
+  .album-toolbar-right {
+    width: 100%;
+  }
+
+  .album-tool {
+    flex: 1;
+  }
+
+  .album-upload-button {
+    width: 100%;
+  }
+
+  .album-navigation {
+    gap: 5px;
+  }
+
+  .album-nav-button {
+    min-width: 70px;
+    padding: 9px 8px;
+  }
+
+  .photo-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+
+/* ==========================================
+   26. 모션 최소화 설정
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+/* 트리 아래에 기둥을 보이게 하는 받침 */
+#tree {
+  padding-bottom: 38px;
+}
+
+/* SVG 트리 기둥을 나무 잎보다 위에 표시 */
+#tree .tree-art rect {
+  transform: translateY(24px);
+}
+
+/* 트리 그림에 이미 있는 꼭대기 별 숨기기 */
+#tree .tree-art > path:first-of-type {
+  display: none;
+}
+
+/* 별 이모지 장식도 숨기고 싶으면 함께 유지 */
+#tree .o-star {
+  display: none;
+}
+
+/* 장식의 원 테두리와 배경 제거 */
+#tree .ornament {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  transform: translate(-50%, -50%);
+  transition: transform .22s ease, filter .22s ease;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25));
+}
+
+/* 기존 근접 감지 클래스가 붙으면 확대·발광 */
+#tree .ornament.near,
+#tree .ornament:focus-visible {
+  z-index: 10;
+  transform: translate(-50%, -50%) scale(1.22);
+  filter:
+    drop-shadow(0 0 5px rgba(255, 245, 176, .95))
+    drop-shadow(0 0 12px rgba(217, 167, 46, .8));
+}
+
+/* 반짝임 표시 */
+#tree .ornament::after {
+  content: "✦";
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  color: #fff4bc;
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#tree .ornament.near::after,
+#tree .ornament:focus-visible::after {
+  opacity: 1;
+  animation: ornamentTwinkle .75s ease-in-out infinite alternate;
+}
+
+@keyframes ornamentTwinkle {
+  from { transform: scale(.7) rotate(-15deg); opacity: .35; }
+  to { transform: scale(1.25) rotate(15deg); opacity: 1; }
+}
+
+/* JS가 조절하는 봉투 열림 진행 상태를 CSS에 반영 */
+.envelope {
+  --lift: 0px;
+  --flap: 1;
+  --reveal: 0;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+}
+
+.envelope-card {
+  z-index: 2;
+  transform: translateY(calc(-1 * min(var(--lift), 75px)));
+  opacity: var(--reveal);
+}
+
+.envelope-flap {
+  z-index: 4;
+  transform-origin: top center;
+  transform: scaleY(var(--flap));
+}
+
+.envelope .seal {
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: calc(1 - var(--reveal));
+}
+
+/* 카드 속 트리 그림 크기 */
+.envelope .card-tree {
+  display: block;
+  width: 60px;
+  height: 65px;
+}
+
+.envelope .card-tree svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 모바일에서는 기둥 이동량을 조금 줄임 */
+@media (max-width: 600px) {
+  #tree .tree-art rect {
+    transform: translateY(18px);
+  }
+}
+/* 카드가 봉투 앞면과 덮개에 가려지지 않도록 겹침 순서 조정 */
+.envelope {
+  isolation: isolate;
+}
+
+.envelope-flap {
+  z-index: 2;
+}
+
+.envelope::after {
+  z-index: 3;
+}
+
+.envelope-card {
+  z-index: 4;
+}
+
+.envelope .seal {
+  z-index: 5;
+}
+/* 초기화면 안내 문구와 봉투 사이 간격 확보 */
+#intro .envelope {
+  margin-top: 90px;
+}
+
+/* 안내 문구가 봉투 덮개에 가려지지 않도록 앞으로 표시 */
+#intro > .subtitle {
+  position: relative;
+  z-index: 6;
+}
+/* 별 장식 기본 위치를 트리 꼭대기 중앙으로 지정 */
+#tree [data-panel="wish"] {
+  left: 50%;
+  top: 8%;
+}
+
+/* 별 장식도 기존 다른 장식처럼 드래그 가능하게 표시 */
+#tree .ornament {
+  touch-action: none;
+  user-select: none;
+}
+
+#tree .ornament.dragging-ornament {
+  z-index: 20;
+  cursor: grabbing;
+}
+
+/* 트리 기둥: 나무색으로 표시 */
+#tree .tree-art rect {
+  fill: #795442 !important;
+  stroke: #68442c;
+  stroke-width: 2px;
+}
+
+/* 장식 주변의 원형 테두리와 배경 제거 */
+#tree .ornament {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+  cursor: grab;
+}
+
+/* 마우스를 가까이 대면 커지고 빛나게 */
+#tree .ornament.near,
+#tree .ornament:hover,
+#tree .ornament:focus-visible {
+  z-index: 5;
+  transform: translate(-50%, -50%) scale(1.2);
+  filter: drop-shadow(0 0 5px rgba(255, 244, 188, .95))
+          drop-shadow(0 0 12px rgba(255, 209, 94, .85));
+}
+
+/* 장식 이동 중 표시 */
+#tree .ornament.dragging-ornament {
+  z-index: 10;
+  cursor: grabbing;
+}
+
+/* 가까이 갔을 때 반짝임 */
+#tree .ornament::after {
+  content: "✦";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  color: #fff1a8;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#tree .ornament.near::after,
+#tree .ornament:hover::after,
+#tree .ornament:focus-visible::after {
+  opacity: 1;
+  animation: ornamentTwinkle .7s ease-in-out infinite alternate;
+}
+
+@keyframes ornamentTwinkle {
+  from { transform: scale(.7) rotate(-15deg); opacity: .4; }
+  to { transform: scale(1.25) rotate(15deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tree .ornament,
+  #tree .ornament::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 트리 기둥을 나무색으로 표시 */
+#tree .tree-art rect {
+  fill: #795442 !important;
+  stroke: #68442c;
+  stroke-width: 2px;
+}
+
+/* 트리 꼭대기 별 장식 위치 */
+#tree .o-star {
+  display: grid;
+  left: 50%;
+  top: 5.3%;
+  font-size: 38px;
+}
+
+/* 장식의 동그란 테두리·배경 제거 */
+#tree .ornament {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+}
+
+/* 마우스를 가까이 대면 커지고 빛나게 */
+#tree .ornament:hover,
+#tree .ornament.near,
+#tree .ornament:focus-visible {
+  z-index: 10;
+  transform: translate(-50%, -50%) scale(1.2);
+  filter:
+    drop-shadow(0 0 5px rgba(255, 244, 188, .95))
+    drop-shadow(0 0 12px rgba(255, 209, 94, .85));
+}
+
+/* 드래그 중인 장식을 가장 위에 표시 */
+#tree .ornament.dragging-ornament {
+  z-index: 20;
+  cursor: grabbing;
+}
+
+/* 가까이 갔을 때 반짝임 표시 */
+#tree .ornament::after {
+  content: "✦";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  color: #fff1a8;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#tree .ornament.near::after,
+#tree .ornament:hover::after,
+#tree .ornament:focus-visible::after {
+  opacity: 1;
+  animation: ornamentTwinkle .7s ease-in-out infinite alternate;
+}
+
+@keyframes ornamentTwinkle {
+  from { transform: scale(.7) rotate(-15deg); opacity: .4; }
+  to { transform: scale(1.25) rotate(15deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tree .ornament,
+  #tree .ornament::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* ==========================================
+   1. 기본 설정
+========================================== */
+
+:root {
+  color-scheme: dark;
+  --cream: #fff1d3;
+  --paper: #fffaf0;
+  --paper-dark: #f0e5d0;
+  --red: #a93135;
+  --red-dark: #81262b;
+  --green: #183b30;
+  --green-light: #315b43;
+  --gold: #d6ad65;
+  --brown: #71523c;
+  --text-dark: #3c342a;
+  --text-muted: #8b7d6b;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--cream);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  background: radial-gradient(circle at 50% 15%, #285344 0%, #15372e 45%, #0c211c 100%);
+  overflow-x: hidden;
+}
+
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid #c49738;
+  outline-offset: 3px;
+}
+
+
+/* ==========================================
+   2. 공통 화면
+========================================== */
+
+.screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 18px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(34px, 6vw, 58px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  margin: 18px 0;
+  color: rgba(255, 241, 211, .72);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+
+/* ==========================================
+   3. 초기화면 봉투
+========================================== */
+
+#intro h1 { margin: 0; }
+#intro > .subtitle:last-child { margin-top: 4px; }
+
+#intro > .subtitle {
+  position: relative;
+  z-index: 6;
+}
+
+.envelope {
+  --lift: 0px;
+  --flap: 1;
+  --reveal: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  width: min(290px, 80vw);
+  height: 190px;
+  margin: 90px auto 16px;
+  border: 0;
+  border-radius: 5px;
+  background: #d8c4a1;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, .35);
+  perspective: 1000px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.envelope.dragging { cursor: grabbing; }
+
+/* 봉투 앞면 */
+.envelope::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: #eddbba;
+  clip-path: polygon(0 22%, 50% 67%, 100% 22%, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+/* 봉투 안의 카드 */
+.envelope-card {
+  position: absolute;
+  z-index: 4;
+  left: 10%;
+  bottom: 12px;
+  width: 80%;
+  height: 155px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dfc99d;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--red);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+  transform: translateY(calc(-1 * min(var(--lift), 75px)));
+  opacity: var(--reveal);
+  pointer-events: none;
+}
+
+.card-star { display: none; }
+
+.card-tree {
+  display: block;
+  width: 60px;
+  height: 65px;
+  line-height: 1;
+}
+
+.card-tree svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-text {
+  margin-top: 2px;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* 봉투 덮개와 봉인 */
+.envelope-flap {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: #f5e4c5;
+  clip-path: polygon(0 0, 50% 58%, 100% 0);
+  transform-origin: top center;
+  transform: scaleY(var(--flap));
+  pointer-events: none;
+}
+
+.seal {
+  position: absolute;
+  z-index: 5;
+  top: 49%;
+  left: 50%;
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--red-dark);
+  color: #fff0d7;
+  font-size: 19px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .2);
+  transform: translate(-50%, -50%);
+  opacity: calc(1 - var(--reveal));
+  pointer-events: none;
+}
+
+.envelope.settling .envelope-card { transition: transform .45s ease, opacity .3s ease; }
+.envelope.settling .envelope-flap { transition: transform .45s ease; }
+.envelope.settling .seal { transition: opacity .25s ease; }
+
+/* 카드가 화면으로 확대될 때 */
+.expanding-card {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid #dfc99d;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, .2);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.flying-tree {
+  position: fixed;
+  z-index: 1001;
+  margin: 0;
+  pointer-events: none;
+}
+
+
+/* ==========================================
+   4. 트리 화면
+========================================== */
+
+body.tree-open {
+  color-scheme: light;
+  background: #fff8e9;
+  color: #473e32;
+}
+
+.tree-screen {
+  position: relative;
+  justify-content: flex-start;
+  padding-top: 90px;
+  padding-bottom: 60px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(65, 100, 69, .25), transparent 65%);
+  animation: tree-appear .7s ease both;
+}
+
+.tree-screen .eyebrow { color: #9a7540; }
+.tree-screen h1 { color: #36533e; font-size: clamp(32px, 5vw, 48px); }
+.tree-screen .subtitle { color: #766b58; }
+
+.tree-wrap {
+  position: relative;
+  width: min(440px, 92vw);
+  aspect-ratio: 400 / 510;
+  margin: 35px auto 10px;
+}
+
+.tree-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 15px 20px rgba(0, 0, 0, .15));
+}
+
+@keyframes tree-appear {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* SVG에 그려진 별만 숨기고, 별 장식 버튼은 유지 */
+#tree .tree-art > path:first-of-type {
+  display: none;
+}
+
+/* 트리 본체의 초록색 채움 */
+#tree .tree-art > path:nth-of-type(2) {
+  display: inline;
+  fill: #245b3e !important;
+  stroke: #234c32;
+}
+
+/* 기둥을 원래 위치로 되돌리고 나무색으로 표시 */
+#tree .tree-art > rect {
+  display: inline;
+  fill: #795442 !important;
+  stroke: #68442c;
+  stroke-width: 2px;
+  transform: none !important;
+}
+
+
+/* ==========================================
+   5. 트리 장식
+========================================== */
+
+#tree .ornament {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: white;
+  font-size: 27px;
+  line-height: 1;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: translate(-50%, -50%);
+  transition: transform .22s ease, filter .22s ease;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .25));
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+#tree .ornament:hover,
+#tree .ornament.near,
+#tree .ornament:focus-visible {
+  z-index: 10;
+  transform: translate(-50%, -50%) scale(1.2);
+  filter: drop-shadow(0 0 5px rgba(255, 244, 188, .95))
+          drop-shadow(0 0 12px rgba(255, 209, 94, .85));
+}
+
+#tree .ornament:active { transform: translate(-50%, -50%) scale(.95); }
+
+#tree .ornament.dragging-ornament {
+  z-index: 20;
+  cursor: grabbing;
+  transition: none;
+}
+
+#tree .ornament::after {
+  content: "✦";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  color: #fff1a8;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#tree .ornament.near::after,
+#tree .ornament:hover::after,
+#tree .ornament:focus-visible::after {
+  opacity: 1;
+  animation: ornamentTwinkle .7s ease-in-out infinite alternate;
+}
+
+@keyframes ornamentTwinkle {
+  from { transform: scale(.7) rotate(-15deg); opacity: .4; }
+  to { transform: scale(1.25) rotate(15deg); opacity: 1; }
+}
+
+/* 기본 장식 위치 */
+#tree .o-star,
+#tree [class~="ornament.o-star"] {
+  display: grid;
+  left: 50%;
+  top: calc(12.745% - 18px);
+  font-size: 38px;
+}
+
+#tree .o-sock { left: 34%; top: 30%; }
+#tree .o-gift { left: 59%; top: 35%; }
+#tree .o-heart { left: 22%; top: 52%; }
+#tree .o-ball { left: 68%; top: 57%; }
+#tree .o-music { left: 43%; top: 68%; }
+
+/* 함께하고 싶은 것 별의 기본 위치 */
+#tree [data-panel="wish"] {
+  left: 50%;
+  top: calc(12.745% - 18px);
+}
+
+
+/* ==========================================
+   6. 트리 상단 버튼과 안내
+========================================== */
+
+.lock-button,
+.add-ornament {
+  position: absolute;
+  z-index: 30;
+  top: 22px;
+  padding: 10px 15px;
+  border: 1px solid #c8b58e;
+  border-radius: 30px;
+  background: #fffaf0;
+  color: #183b30;
+  font-size: 12px;
+  box-shadow: 0 3px 12px rgba(30, 40, 30, .12);
+}
+
+.lock-button { right: 22px; }
+.add-ornament { left: 22px; }
+
+.lock-button:hover,
+.add-ornament:hover { background: #f0e5d0; }
+
+.tree-status {
+  margin: 12px 0;
+  color: #77684f;
+  font-size: 12px;
+}
+
+.legend {
+  width: min(450px, 100%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 18px;
+  margin: 25px auto;
+  color: #6b5d49;
+  font-size: 12px;
+}
+
+footer {
+  margin-top: 40px;
+  color: #81735d;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+/* ==========================================
+   7. 공통 다이얼로그
+========================================== */
+
+dialog {
+  width: min(520px, calc(100% - 28px));
+  max-height: 88vh;
+  padding: 25px;
+  overflow-y: auto;
+  border: 1px solid rgba(214, 173, 101, .3);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--text-dark);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, .4);
+}
+
+dialog::backdrop { background: rgba(5, 20, 16, .78); backdrop-filter: blur(7px); }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--paper-dark);
+  color: var(--text-dark);
+  font-size: 23px;
+}
+
+.dialog-desc { margin: 8px 0 22px; color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+.action {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 25px;
+  background: var(--green);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .2s ease;
+}
+
+.action:hover { background: var(--green-light); }
+
+.delete-action {
+  padding: 10px 17px;
+  border: 1px solid #d7aaa3;
+  border-radius: 25px;
+  background: transparent;
+  color: var(--red);
+  font-size: 12px;
+}
+
+
+/* ==========================================
+   8. 사진첩
+========================================== */
+
+#modal:has(#photoPanel:not([hidden])) {
+  width: min(1050px, calc(100% - 32px));
+  max-width: 1050px;
+  padding: 30px;
+  background: linear-gradient(145deg, #fffdf7, #f4ead8);
+  border: 1px solid #e5d5b8;
+  border-radius: 20px;
+}
+
+#photoPanel { width: 100%; }
+.gallery { width: 100%; min-height: 200px; }
+.album-shell { width: 100%; }
+
+.album-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.album-toolbar-left,
+.album-toolbar-right { display: flex; align-items: center; gap: 8px; }
+
+.album-tool {
+  padding: 9px 14px;
+  border: 1px solid #e2d4bf;
+  border-radius: 30px;
+  background: transparent;
+  color: #756553;
+  font-size: 12px;
+  transition: all .2s ease;
+}
+
+.album-tool:hover { background: #eee3d1; }
+.album-tool.active { border-color: var(--green); background: var(--green); color: white; }
+
+.album-upload-button {
+  padding: 10px 17px;
+  border: none;
+  border-radius: 30px;
+  background: var(--red);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.album-upload-button:hover { background: var(--red-dark); }
+
+.album-frame {
+  width: 100%;
+  padding: 25px;
+  border: 1px solid #e6d7c0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fffdf8, #f5ecdc);
+  box-shadow: 0 12px 30px rgba(86, 64, 37, .08), inset 0 0 0 5px rgba(255, 255, 255, .55);
+}
+
+.album-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+.album-date { margin: 0 0 7px; color: var(--red); font-family: Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+.album-event { margin: 0; color: #a29480; font-size: 10px; font-weight: 700; letter-spacing: 3px; }
+.album-counter { color: #9c8c76; font-family: Georgia, serif; font-size: 13px; white-space: nowrap; }
+
+.album-photo-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #eee5d8;
+  border: 1px solid #e0d4c2;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.photo-detail-image {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: #e6dfd4;
+  border-radius: 3px;
+}
+
+.album-photo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, .35);
+}
+
+.album-caption { padding: 25px 10px 10px; text-align: center; }
+.album-title { margin: 0 0 12px; color: #44392e; font-family: Georgia, serif; font-size: clamp(21px, 3vw, 29px); font-weight: 500; }
+.album-description { max-width: 650px; margin: 0 auto; color: #897b69; font-size: 14px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.album-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #e8ddcb;
+}
+
+.album-nav-button {
+  min-width: 105px;
+  padding: 11px 17px;
+  border: 1px solid #d8cbb8;
+  border-radius: 30px;
+  background: transparent;
+  color: #655644;
+  font-size: 12px;
+  transition: all .2s ease;
+}
+
+.album-nav-button:hover:not(:disabled) { border-color: var(--green); background: var(--green); color: white; }
+.album-nav-button:disabled { opacity: .3; }
+.album-navigation-center { color: #9d8c75; font-family: Georgia, serif; font-size: 12px; }
+
+.album-editor { margin-top: 22px; padding: 22px; border: 1px solid #e7dac7; border-radius: 10px; background: #f7f0e4; }
+.album-editor h3 { margin: 0 0 18px; color: #514434; font-family: Georgia, serif; font-size: 18px; font-weight: 500; }
+.album-editor label { display: block; margin: 15px 0 7px; color: #766653; font-size: 12px; font-weight: 600; }
+
+.album-editor input,
+.album-editor textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dfd2bf;
+  border-radius: 7px;
+  background: #fffdf8;
+  color: var(--text-dark);
+  outline: none;
+  font-size: 13px;
+}
+
+.album-editor input:focus,
+.album-editor textarea:focus { border-color: var(--green-light); box-shadow: 0 0 0 3px rgba(49, 91, 67, .1); }
+.album-editor textarea { min-height: 100px; resize: vertical; line-height: 1.7; }
+.album-editor-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
+
+.album-edit-button,
+.album-delete-button,
+.album-cancel-button { padding: 9px 15px; border-radius: 25px; font-size: 12px; }
+
+.album-edit-button { border: none; background: var(--green); color: white; }
+.album-delete-button { border: 1px solid #d7aaa3; background: transparent; color: var(--red); }
+.album-cancel-button { border: 1px solid #d8cbb8; background: transparent; color: #655644; }
+
+.photo-list { display: flex; flex-direction: column; gap: 10px; }
+
+.photo-list-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border: 1px solid #e7dccb;
+  border-radius: 10px;
+  background: #fffdf8;
+  text-align: left;
+  transition: background .2s ease;
+}
+
+.photo-list-item:hover { background: #f4eddf; }
+.photo-list-item img { width: 95px; height: 75px; flex-shrink: 0; object-fit: cover; border-radius: 6px; }
+.photo-list-info { min-width: 0; flex: 1; }
+.photo-list-info h3 { margin: 0 0 6px; color: #493c30; font-family: Georgia, serif; font-size: 16px; font-weight: 500; }
+.photo-list-info p { margin: 0; color: #968673; font-size: 11px; line-height: 1.6; }
+
+.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.photo-grid-item { min-width: 0; padding: 8px; border: 1px solid #e7dccb; border-radius: 9px; background: #fffdf8; text-align: left; }
+.photo-grid-item img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 5px; }
+.photo-grid-item h3 { margin: 10px 3px 5px; color: #493c30; font-family: Georgia, serif; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.photo-grid-item p { margin: 0 3px 5px; color: #968673; font-size: 10px; }
+
+.photo-upload-area { margin-top: 22px; padding: 25px; border: 1px dashed #d8c6a9; border-radius: 12px; background: rgba(255, 255, 255, .45); text-align: center; }
+.photo-upload-area p { margin: 0 0 12px; color: #8b7d6b; font-size: 12px; line-height: 1.7; }
+.photo-upload-area button { padding: 10px 20px; border: 1px solid #c9b99f; border-radius: 30px; background: #fffaf0; color: #655644; font-size: 12px; }
+.photo-upload-area button:hover { background: #eee3d1; }
+
+.photo-empty { width: 100%; padding: 70px 20px; border: 1px dashed #d8c6a9; border-radius: 12px; color: #998a76; text-align: center; }
+.photo-empty .empty-icon { display: block; margin-bottom: 15px; font-size: 40px; }
+.photo-empty h3 { margin: 0 0 10px; color: #665541; font-family: Georgia, serif; font-size: 20px; font-weight: 500; }
+.photo-empty p { margin: 0; font-size: 12px; line-height: 1.7; }
+#photoInput { display: none; }
+
+
+/* ==========================================
+   9. 텍스트·장식·PIN 입력
+========================================== */
+
+#textPanel textarea,
+#ornamentContent,
+#content {
+  width: 100%;
+  min-height: 180px;
+  padding: 15px;
+  border: 1px solid #dfd2bf;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: var(--text-dark);
+  font-size: 14px;
+  line-height: 1.8;
+  resize: vertical;
+  outline: none;
+}
+
+#textPanel textarea:focus,
+#ornamentContent:focus,
+#content:focus { border-color: var(--green-light); }
+
+.field-label { display: block; margin: 16px 0 7px; color: #766653; font-size: 12px; font-weight: 600; }
+
+#addForm input,
+#addForm select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dfd2bf;
+  border-radius: 7px;
+  background: #fffdf8;
+  color: var(--text-dark);
+  outline: none;
+}
+
+#addForm input:focus,
+#addForm select:focus { border-color: var(--green-light); }
+
+.custom-content { color: #655644; font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.pin-input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #dfd2bf;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: var(--text-dark);
+  text-align: center;
+  font-size: 24px;
+  letter-spacing: 12px;
+  outline: none;
+}
+
+.pin-input:focus { border-color: var(--green-light); }
+
+.pin-current-state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 25px;
+  padding: 15px;
+  border-radius: 9px;
+  background: #f1e8d9;
+}
+
+.state-label { color: #968673; font-size: 11px; }
+.pin-current-state strong { color: #655644; font-size: 13px; }
+.status { min-height: 18px; margin: 12px 0 0; color: var(--red); font-size: 12px; line-height: 1.6; }
+
+
+/* ==========================================
+   10. 반응형
+========================================== */
+
+@media (max-width: 800px) {
+  #modal:has(#photoPanel:not([hidden])) { padding: 22px; }
+  .album-frame { padding: 18px; }
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo-detail-image { max-height: 450px; }
+}
+
+@media (max-width: 600px) {
+  .screen { padding: 35px 16px; }
+  .tree-screen { padding-top: 85px; }
+  .tree-wrap { width: min(390px, 100%); }
+
+  #tree .ornament { width: 41px; height: 41px; font-size: 21px; }
+  #tree .o-star, #tree [class~="ornament.o-star"] { font-size: 34px; }
+
+  .lock-button, .add-ornament { top: 18px; padding: 9px 11px; font-size: 10px; }
+  .lock-button { right: 12px; }
+  .add-ornament { left: 12px; }
+  .legend { gap: 10px; font-size: 10px; }
+  dialog { padding: 20px; }
+
+  #modal:has(#photoPanel:not([hidden])) { width: calc(100% - 16px); max-height: 92vh; padding: 16px; }
+  .album-toolbar { align-items: flex-start; }
+  .album-toolbar-left, .album-toolbar-right { flex-wrap: wrap; }
+  .album-tool { padding: 8px 11px; font-size: 11px; }
+  .album-frame { padding: 13px; }
+  .album-heading { align-items: flex-start; }
+  .album-photo-wrap { padding: 7px; }
+  .photo-detail-image { max-height: 420px; aspect-ratio: 4 / 5; }
+  .album-caption { padding: 20px 5px 8px; }
+  .album-title { font-size: 22px; }
+  .album-description { font-size: 13px; }
+  .album-nav-button { min-width: 85px; padding: 10px 12px; font-size: 11px; }
+  .album-navigation-center { font-size: 11px; }
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .photo-grid-item { padding: 6px; }
+  .photo-list-item { gap: 10px; padding: 9px; }
+  .photo-list-item img { width: 75px; height: 65px; }
+  .album-editor { padding: 15px; }
+}
+
+@media (max-width: 380px) {
+  .album-toolbar { flex-direction: column; }
+  .album-toolbar-left, .album-toolbar-right { width: 100%; }
+  .album-tool { flex: 1; }
+  .album-upload-button { width: 100%; }
+  .album-navigation { gap: 5px; }
+  .album-nav-button { min-width: 70px; padding: 9px 8px; }
+  .photo-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+/* 사진첩 보기 전환 버튼 */
+.album-toolbar {
+  justify-content: center;
+  gap: 10px;
+  padding: 6px;
+  border: 1px solid #e7dccb;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .55);
+}
+
+.album-toolbar button {
+  min-width: 96px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #756553;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.album-toolbar button:hover {
+  background: #f1e9dc;
+  color: #493c30;
+  transform: translateY(-1px);
+}
+
+/* 현재 선택된 보기 방식 표시 */
+.album-toolbar button.active {
+  border-color: #315b43;
+  background: #315b43;
+  color: #fffaf0;
+  box-shadow: 0 3px 9px rgba(24, 59, 48, .18);
+}
+
+.album-toolbar button:focus-visible {
+  outline: 3px solid #d6ad65;
+  outline-offset: 2px;
+}
+
+/* 사진 추가 버튼은 보기 전환 버튼과 구분 */
+.photo-upload-area button {
+  border-color: #a93135;
+  background: #a93135;
+  color: #fffaf0;
+  font-weight: 600;
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.photo-upload-area button:hover:not(:disabled) {
+  background: #81262b;
+  box-shadow: 0 4px 12px rgba(129, 38, 43, .2);
+  transform: translateY(-1px);
+}
+
+.photo-upload-area button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .album-toolbar {
+    justify-content: stretch;
+    gap: 6px;
+    padding: 5px;
+  }
+
+  .album-toolbar button {
+    min-width: 0;
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+}
+/* 사진 이전·다음 버튼과 번호 */
+#photoView .photo-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-top: 22px;
+}
+
+/* 좌우 화살표 */
+#photoView .photo-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d8cbb8;
+  border-radius: 50%;
+  background: #fffdf8;
+  color: #315b43;
+  font-size: 28px;
+  line-height: 1;
+  transition: background .2s ease, color .2s ease;
+}
+
+#photoView .photo-nav button:hover:not(:disabled) {
+  border-color: #315b43;
+  background: #315b43;
+  color: white;
+}
+
+#photoView .photo-nav button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+/* 가운데 사진 번호 */
+#photoView .photo-counter {
+  color: #897b69;
+  font-size: 13px;
+}
+
+/* 사진 정보 수정·삭제 버튼 배치 */
+#photoView .photo-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+#photoView .photo-actions button {
+  padding: 10px 16px;
+  border: 1px solid #315b43;
+  border-radius: 24px;
+  background: #315b43;
+  color: white;
+  font-size: 13px;
+}
+
+/* 삭제 버튼은 빨간 테두리로 구분 */
+#photoView .photo-actions button[data-photo-action="delete"] {
+  border-color: #d7aaa3;
+  background: transparent;
+  color: #a93135;
+}
+
+#photoView .photo-actions button:hover:not(:disabled) {
+  filter: brightness(.93);
+}
+
+#photoView .photo-nav button:focus-visible,
+#photoView .photo-actions button:focus-visible {
+  outline: 3px solid #d6ad65;
+  outline-offset: 3px;
+}
+
+/* 사진 정보 편집창: 간격과 입력란 정돈 */
+#photoView .photo-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #e6d7c0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fffdf8, #f5ecdc);
+  box-shadow: 0 8px 24px rgba(86, 64, 37, .08);
+}
+
+/* 날짜·이벤트·제목·설명은 한 줄씩 넓게 */
+#photoView .photo-editor input,
+#photoView .photo-editor textarea {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #dfd2bf;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: #3c342a;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+#photoView .photo-editor input {
+  min-height: 44px;
+}
+
+#photoView .photo-editor textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+#photoView .photo-editor input:focus,
+#photoView .photo-editor textarea:focus {
+  border-color: #315b43;
+  box-shadow: 0 0 0 3px rgba(49, 91, 67, .12);
+}
+
+/* 저장·취소 버튼을 한 줄 오른쪽에 정렬 */
+#photoView .photo-editor button {
+  min-width: 84px;
+  padding: 10px 17px;
+  border: 1px solid #d8cbb8;
+  border-radius: 24px;
+  background: #fffdf8;
+  color: #655644;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+#photoView .photo-editor button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+#photoView .photo-editor button:first-of-type {
+  grid-column: 2;
+  border-color: #315b43;
+  background: #315b43;
+  color: #fffaf0;
+}
+
+#photoView .photo-editor button:first-of-type:hover:not(:disabled) {
+  background: #244936;
+}
+
+#photoView .photo-editor button:last-of-type {
+  grid-column: 3;
+}
+
+@media (max-width: 600px) {
+  #photoView .photo-editor {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  #photoView .photo-editor input,
+  #photoView .photo-editor textarea {
+    grid-column: 1 / -1;
+  }
+
+  #photoView .photo-editor button:first-of-type {
+    grid-column: 1;
+  }
+
+  #photoView .photo-editor button:last-of-type {
+    grid-column: 2;
+  }
+}
+
+/* 사진첩 보기 방식 선택 영역 */
+#photoToolbar.album-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid #e7dccb;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, .85);
+}
+
+/* 보기 방식 안내 */
+#photoToolbar .photo-view-label {
+  color: #766653;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 하나로 합친 보기 선택 메뉴 */
+#photoToolbar .photo-view-select {
+  min-width: 150px;
+  padding: 10px 38px 10px 14px;
+  border: 1px solid #d8cbb8;
+  border-radius: 9px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #fffdf8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='m3 5 4 4 4-4' fill='none' stroke='%23315b43' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  color: #315b43;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+#photoToolbar .photo-view-select:hover {
+  border-color: #315b43;
+  background-color: #f8f4eb;
+}
+
+#photoToolbar .photo-view-select:focus {
+  border-color: #315b43;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(49, 91, 67, .13);
+}
+
+#photoToolbar .photo-view-select option {
+  background: #fffdf8;
+  color: #3c342a;
+}
+
+@media (max-width: 600px) {
+  #photoToolbar.album-toolbar {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  #photoToolbar .photo-view-select {
+    min-width: 135px;
+  }
+}
+/* 장식 추가 기능 제거에 따른 상단 버튼 위치 */
+.lock-button {
+  right: 22px;
+  left: auto;
+}
+
+/* 모바일에서도 잠금 버튼이 한쪽 상단에 보이도록 */
+@media (max-width: 600px) {
+  .lock-button {
+    right: 12px;
+    left: auto;
+  }
+}

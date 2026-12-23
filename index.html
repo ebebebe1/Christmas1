@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b26">
+
+  <title>너에게 보내는 작은 겨울</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <!-- ======================================
+       1. 처음 화면 : 봉투
+  ======================================= -->
+
+  <section id="intro" class="screen">
+
+    <p class="eyebrow">A LITTLE CHRISTMAS GIFT</p>
+
+    <h1>너에게 보내는<br>작은 겨울</h1>
+
+    <p class="subtitle">
+      이 봉투 안에 담긴 우리의 겨울을 열어봐.
+    </p>
+
+    <div id="envelope" class="envelope">
+
+      <div class="envelope-card">
+        <div class="card-star">✦</div>
+
+        <div class="card-tree"></div>
+
+        <div class="card-text">
+          Merry Christmas
+        </div>
+      </div>
+
+      <div class="envelope-flap"></div>
+
+      <div class="seal">♥</div>
+
+    </div>
+
+    <p class="subtitle">
+      봉투를 위로 밀어 열어주세요.
+    </p>
+
+  </section>
+
+
+  <!-- ======================================
+       2. 트리 화면
+  ======================================= -->
+
+  <main id="treeScreen" class="screen tree-screen" hidden>
+
+    <button
+      id="lockButton"
+      class="lock-button"
+      type="button"
+    >
+      🔐 PIN으로 편집하기
+    </button>
+
+    <p class="eyebrow">OUR CHRISTMAS</p>
+
+    <h1>우리의 작은 겨울</h1>
+
+    <p class="subtitle">
+      트리의 장식을 눌러 우리의 이야기를 확인해 봐.
+    </p>
+
+
+    <!-- 트리와 장식 -->
+
+    <div id="tree" class="tree-wrap">
+
+      <svg
+        class="tree-art"
+        viewBox="0 0 400 510"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="크리스마스 트리"
+      >
+
+        <defs>
+          <linearGradient id="treeGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#527c55"/>
+            <stop offset="100%" stop-color="#173e2b"/>
+          </linearGradient>
+
+          <linearGradient id="trunkGradient" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#68442c"/>
+            <stop offset="50%" stop-color="#a36c40"/>
+            <stop offset="100%" stop-color="#68442c"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 트리 별 -->
+        <path
+          d="M200 18 L211 43 L239 45 L218 64
+             L225 91 L200 77 L175 91 L182 64
+             L161 45 L189 43 Z"
+          fill="#e5b84e"
+          stroke="#bd8b2f"
+          stroke-width="2"
+        />
+
+        <!-- 트리 본체 -->
+        <path
+          d="M200 65
+             L145 155 L170 155
+             L105 245 L137 245
+             L65 345 L335 345
+             L263 245 L295 245
+             L230 155 L255 155 Z"
+          fill="url(#treeGradient)"
+          stroke="#234c32"
+          stroke-width="4"
+          stroke-linejoin="round"
+        />
+
+        <path
+          d="M200 115 L170 155 L190 155
+             L145 220 L175 220
+             L110 315 L200 315 Z"
+          fill="#ffffff"
+          opacity=".06"
+        />
+
+        <!-- 트리 장식용 선 -->
+        <path
+          d="M156 169 Q200 195 244 169
+             M126 259 Q200 295 274 259
+             M94 330 Q200 365 306 330"
+          fill="none"
+          stroke="#d6b56a"
+          stroke-width="3"
+          opacity=".55"
+        />
+
+        <!-- 나무 기둥 -->
+        <rect
+          x="175"
+          y="340"
+          width="50"
+          height="75"
+          rx="5"
+          fill="url(#trunkGradient)"
+        />
+
+        <!-- 바닥 -->
+        <ellipse
+          cx="200"
+          cy="420"
+          rx="115"
+          ry="15"
+          fill="#d7c49e"
+          opacity=".35"
+        />
+
+        <!-- 눈 -->
+        <circle cx="110" cy="90" r="3" fill="#fff" opacity=".8"/>
+        <circle cx="290" cy="120" r="4" fill="#fff" opacity=".8"/>
+        <circle cx="75" cy="210" r="3" fill="#fff" opacity=".8"/>
+        <circle cx="320" cy="225" r="3" fill="#fff" opacity=".8"/>
+        <circle cx="120" cy="390" r="4" fill="#fff" opacity=".8"/>
+        <circle cx="280" cy="385" r="3" fill="#fff" opacity=".8"/>
+
+      </svg>
+
+
+      <!-- 기본 장식 -->
+
+      <button
+        class="ornament o-star"
+        type="button"
+        data-panel="wish"
+        aria-label="함께하고 싶은 것"
+      >⭐</button>
+
+      <button
+        class="ornament o-sock"
+        type="button"
+        data-panel="photos"
+        aria-label="우리의 사진첩"
+      >🧦</button>
+
+      <button
+        class="ornament o-gift"
+        type="button"
+        data-panel="letter"
+        aria-label="너에게 쓰는 편지"
+      >🎁</button>
+
+      <button
+        class="ornament o-heart"
+        type="button"
+        data-panel="memory"
+        aria-label="우리의 추억"
+      >❤️</button>
+
+      <button
+        class="ornament o-music"
+        type="button"
+        data-panel="music"
+        aria-label="우리의 노래"
+      >🎵</button>
+
+      <button
+        class="ornament"
+        type="button"
+        data-panel="question"
+        aria-label="서로에게 질문"
+        style="left:75%;top:43%;"
+      >❄️</button>
+
+    </div>
+
+
+    <p id="treeStatus" class="tree-status">
+      🔒 편집이 잠겨 있어요.
+    </p>
+
+
+    <div class="legend">
+      <span>🧦 우리의 사진첩</span>
+      <span>🎁 너에게 쓰는 편지</span>
+      <span>❤️ 우리의 추억</span>
+      <span>⭐ 함께하고 싶은 것</span>
+      <span>🎵 우리의 노래</span>
+      <span>❄️ 서로에게 질문</span>
+    </div>
+
+
+    <footer>
+      Made with love<br>
+      Merry Christmas
+    </footer>
+
+  </main>
+
+
+  <!-- ======================================
+       3. 콘텐츠 모달
+  ======================================= -->
+
+  <dialog id="modal">
+
+    <div class="dialog-head">
+
+      <h2 id="modalTitle"></h2>
+
+      <button
+        id="close"
+        class="close"
+        type="button"
+        aria-label="닫기"
+      >×</button>
+
+    </div>
+
+    <p id="description" class="dialog-desc"></p>
+
+
+    <!-- 사진첩 -->
+
+    <div id="photoPanel" hidden>
+
+      <input
+        id="photoInput"
+        type="file"
+        accept="image/*"
+        multiple
+        aria-label="사진 선택"
+      >
+
+      <div id="gallery" class="gallery"></div>
+
+    </div>
+
+
+    <!-- 일반 텍스트 콘텐츠 -->
+
+    <div id="textPanel">
+
+      <textarea
+        id="content"
+        placeholder=""
+      ></textarea>
+
+      <div class="actions">
+
+        <button
+          id="save"
+          class="action"
+          type="button"
+        >
+          저장하기
+        </button>
+
+      </div>
+
+    </div>
+
+    <p id="status" class="status" aria-live="polite"></p>
+
+  </dialog>
+
+
+  <!-- ======================================
+       4. PIN 인증 모달
+  ======================================= -->
+
+  <dialog id="pinDialog">
+
+    <div class="dialog-head">
+
+      <h2 id="pinTitle">🔐 PIN 인증</h2>
+
+      <button
+        id="closePin"
+        class="close"
+        type="button"
+        aria-label="닫기"
+      >×</button>
+
+    </div>
+
+    <p class="dialog-desc">
+      편집 권한을 확인하기 위해 PIN을 입력해 주세요.
+    </p>
+
+
+    <form id="pinForm">
+
+      <label
+        class="field-label"
+        for="pinInput"
+      >
+        4자리 PIN
+      </label>
+
+      <input
+        id="pinInput"
+        class="pin-input"
+        type="password"
+        inputmode="numeric"
+        maxlength="4"
+        pattern="[0-9]{4}"
+        autocomplete="off"
+        placeholder="••••"
+        required
+      >
+
+      <div class="actions">
+
+        <button
+          class="action"
+          type="submit"
+        >
+          확인
+        </button>
+
+      </div>
+
+      <p
+        id="pinStatus"
+        class="status"
+        aria-live="polite"
+      ></p>
+
+    </form>
+
+
+    <div class="pin-current-state">
+
+      <span class="state-label">
+        현재 편집 상태
+      </span>
+
+      <strong id="pinStateText">
+        🔒 인증되지 않음
+      </strong>
+
+    </div>
+
+  </dialog>
+
+</body>
+</html>
